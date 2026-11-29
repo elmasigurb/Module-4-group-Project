@@ -1,5 +1,5 @@
-import { supabase } from './supabase';
-import type { Category, Receipt, Reminder } from '../types';
+import { supabase } from './lib/supabase';
+import type { Category, Receipt, Reminder } from './types';
 
 // ==================== AUTH ====================
 export async function signUp(email: string, password: string) {
