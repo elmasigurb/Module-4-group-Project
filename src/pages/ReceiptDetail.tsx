@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import { useParams } from 'react-router';
-import { createReminder, getCategories, getReceipt, getReminders } from '../api';
+import { useNavigate, useParams } from 'react-router';
+import { createReminder, deleteReceipt, getCategories, getReceipt, getReminders } from '../api';
 import { formatDate, formatISK } from '../lib/format';
 import { BackLink, Button, InfoRow, PaperThumbnail } from '../components/ui';
 import PageStatus from '../components/PageStatus';
@@ -10,6 +10,9 @@ import type { Reminder } from '../types';
 /** "Skoða kvittun" */
 export default function ReceiptDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [savingReminders, setSavingReminders] = useState(false);
   const [reminderError, setReminderError] = useState<string | null>(null);
   const [reminderSaved, setReminderSaved] = useState(false);
@@ -83,6 +86,21 @@ export default function ReceiptDetail() {
     }
   }
 
+  async function removeReceipt() {
+    if (!window.confirm('Viltu eyða þessari kvittun? Það er ekki hægt að afturkalla það.')) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      // Reminders for the receipt are deleted with it (ON DELETE CASCADE)
+      await deleteReceipt(receiptData.id);
+      navigate('/receipts', { replace: true });
+    } catch (cause) {
+      console.error('Failed to delete receipt', cause);
+      setDeleteError('Ekki tókst að eyða kvittuninni. Reyndu aftur.');
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="page">
       <BackLink to="/receipts" title="Skoða kvittun" />
@@ -130,13 +148,25 @@ export default function ReceiptDetail() {
 
       <div className="actions">
         <div className="thumb-row">
-          <PaperThumbnail />
+          <PaperThumbnail
+            src={receiptData.imageUrl}
+            alt={`Kvittun frá ${receiptData.store}`}
+          />
           <Button to={`/receipts/${receiptData.id}/paper`} variant="secondary">
             Opna kvittun
           </Button>
         </div>
-        <Button>Breyta upplýsingum</Button>
+        <Button to={`/receipts/${receiptData.id}/edit`}>Breyta upplýsingum</Button>
       </div>
+
+      <Button variant="secondary" className="btn--danger" onClick={removeReceipt} disabled={deleting}>
+        {deleting ? 'Eyði…' : 'Eyða kvittun'}
+      </Button>
+      {deleteError && (
+        <p className="form-status form-status__error" role="alert">
+          {deleteError}
+        </p>
+      )}
     </div>
   );
 }

@@ -589,6 +589,11 @@
   line-height: var(--leading-sm);
 }
 
+/* Destructive action, e.g. "Eyða kvittun" */
+.btn--danger {
+  color: var(--color-error);
+}
+
 /* ---------- Form status (upload progress and errors) ---------- */
 .form-status {
   min-height: var(--leading-sm);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Route, Routes, Navigate } from 'react-router';
-import { getCurrentUser } from './api';
+import { getCurrentUser, onAuthChange } from './api';
 import Auth from './components/Auth';
 import AppLayout from './components/layout/AppLayout';
 import Home from './pages/Home';
@@ -8,6 +8,7 @@ import ScanReceipt from './pages/ScanReceipt';
 import ReviewReceipt from './pages/ReviewReceipt';
 import Receipts from './pages/Receipts';
 import ReceiptDetail from './pages/ReceiptDetail';
+import EditReceipt from './pages/EditReceipt';
 import ReceiptPaperView from './pages/ReceiptPaperView';
 import CategoryDetail from './pages/CategoryDetail';
 import Reminders from './pages/Reminders';
@@ -24,6 +25,9 @@ export default function App() {
       })
       .catch(() => setSession(false))
       .finally(() => setLoading(false));
+
+    // Show the sign-in screen again when the user signs out (or the session expires)
+    return onAuthChange(setSession);
   }, []);
 
   if (loading) {
@@ -46,6 +50,7 @@ export default function App() {
         <Route path="scan/review" element={<ReviewReceipt />} />
         <Route path="receipts" element={<Receipts />} />
         <Route path="receipts/:id" element={<ReceiptDetail />} />
+        <Route path="receipts/:id/edit" element={<EditReceipt />} />
         <Route path="categories/:id" element={<CategoryDetail />} />
         <Route path="reminders" element={<Reminders />} />
         <Route path="profile" element={<Profile />} />

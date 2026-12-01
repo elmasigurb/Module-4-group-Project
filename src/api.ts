@@ -19,6 +19,12 @@ export async function signOut() {
   if (error) throw error;
 }
 
+/** Calls `callback` whenever the user signs in or out. Returns a function that stops listening. */
+export function onAuthChange(callback: (signedIn: boolean) => void) {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(!!session));
+  return () => data.subscription.unsubscribe();
+}
+
 export async function getCurrentUser() {
   const {
     data: { user },
