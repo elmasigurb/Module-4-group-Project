@@ -1,19 +1,31 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { createCategory, getCategories, getCurrentUser } from '../api';
+import { useNavigate } from 'react-router';
+import { createCategory, getCategories, getCurrentUser, signOut } from '../api';
 import { Button, CategoryTile, Field } from '../components/ui';
 import PageStatus from '../components/PageStatus';
 import usePageData from '../hooks/usePageData';
 
 /** "Mínar upplýsingar": user details and categories */
 export default function Profile() {
-  const loadData = useCallback(
-    () => Promise.all([getCategories(), getCurrentUser()]),
-    [],
-  );
+  const loadData = useCallback(() => Promise.all([getCategories(), getCurrentUser()]), []);
   const { data, loading, error, reload } = usePageData(loadData);
   const [categoryName, setCategoryName] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  // App.tsx listens for sign-out and shows the sign-in screen
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate('/', { replace: true });
+    } catch (cause) {
+      console.error('Failed to sign out', cause);
+      setSigningOut(false);
+    }
+  }
 
   if (loading || error) {
     return (
@@ -48,13 +60,7 @@ export default function Profile() {
     <div className="page page--narrow">
       <h1 className="page-title">Mínar upplýsingar</h1>
 
-      <Field
-        label="Netfang"
-        size="compact"
-        type="email"
-        value={user?.email ?? ''}
-        readOnly
-      />
+      <Field label="Netfang" size="compact" type="email" value={user?.email ?? ''} readOnly />
 
       <h2 className="section-title">Mínir flokkar</h2>
       <form className="stack" onSubmit={addCategory}>
@@ -80,6 +86,10 @@ export default function Profile() {
           <CategoryTile key={c.id} to={`/categories/${c.id}`} label={c.name} />
         ))}
       </div>
+
+      <Button variant="secondary" onClick={handleSignOut} disabled={signingOut}>
+        {signingOut ? 'Skrái út…' : 'Skrá út'}
+      </Button>
     </div>
   );
 }

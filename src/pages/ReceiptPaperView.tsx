@@ -11,10 +11,7 @@ import './ReceiptPaperView.css';
 /** "Kvittun · Pappírsforskoðun": shows the receipt as it looks on paper */
 export default function ReceiptPaperView() {
   const { id } = useParams();
-  const loadReceipt = useCallback(
-    () => (id ? getReceipt(id) : Promise.resolve(null)),
-    [id],
-  );
+  const loadReceipt = useCallback(() => (id ? getReceipt(id) : Promise.resolve(null)), [id]);
   const { data: receipt, loading, error, reload } = usePageData(loadReceipt);
 
   if (loading || error) {

@@ -9,10 +9,7 @@ import usePageData from '../hooks/usePageData';
 export default function CategoryDetail() {
   const { id } = useParams();
   const [query, setQuery] = useState('');
-  const loadData = useCallback(
-    () => Promise.all([getCategories(), getReceipts()]),
-    [],
-  );
+  const loadData = useCallback(() => Promise.all([getCategories(), getReceipts()]), []);
   const { data, loading, error, reload } = usePageData(loadData);
 
   if (loading || error) {

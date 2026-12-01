@@ -37,9 +37,7 @@ Figma file "Group project 3 Main": the **Hi fi** page for screens and the **Kvit
 1. ✅ Setup: Vite, routing, project structure
 2. ✅ Design system: Storybook component library (`npm run storybook`), tokens and components synced with Figma
 3. ✅ Screens, responsive (mobile + desktop). `src/data/mockData.ts` is only used by Storybook
-4. ✅ Supabase: tables with Row Level Security (`supabase/migrations/`), auth, saving receipts and categories (`src/api.ts`)
+4. ✅ Supabase: tables with Row Level Security (`supabase/migrations/`), auth (sign in, sign up, sign out), saving, editing and deleting receipts, categories (`src/api.ts`)
 5. ✅ Receipt images: upload to Cloudinary on "Skanna kvittun" (`src/lib/cloudinary.ts`), thumbnails via Cloudinary transformations. The user fills in the details by hand (no automatic reading)
 6. Reminders for return deadlines and warranties
 7. MCP server (see `mcp-server/README.md`), test with MCP Inspector and connect to Claude Desktop
-
-Still missing in the UI: sign out (`signOut`), editing and deleting receipts (`updateReceipt`, `deleteReceipt`) exist in `src/api.ts` but have no buttons yet.

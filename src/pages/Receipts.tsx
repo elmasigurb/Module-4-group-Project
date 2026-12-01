@@ -7,10 +7,7 @@ import usePageData from '../hooks/usePageData';
 /** "Mínar kvittanir" / "Skoða safn": all receipts with search and categories */
 export default function Receipts() {
   const [query, setQuery] = useState('');
-  const loadData = useCallback(
-    () => Promise.all([getCategories(), getReceipts()]),
-    [],
-  );
+  const loadData = useCallback(() => Promise.all([getCategories(), getReceipts()]), []);
   const { data, loading, error, reload } = usePageData(loadData);
 
   if (loading || error) {
