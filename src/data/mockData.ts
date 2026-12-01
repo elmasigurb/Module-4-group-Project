@@ -1,7 +1,7 @@
-import type { Category, Receipt, Reminder, User } from '../types';
+import type { Category, Receipt, Reminder } from '../types';
 
 /**
- * Mock data used until Supabase is connected (phase 4).
+ * Mock data for Storybook stories. The app itself reads from Supabase (src/api.ts).
  * Note: category names are shown in the UI, so they stay in Icelandic.
  */
 
@@ -41,22 +41,6 @@ export const reminders: Reminder[] = [
   { id: 'r2', receiptId: '1', date: '2027-08-04', type: 'warranty' },
 ];
 
-export const currentUser: User = {
-  id: 'u1',
-  name: '',
-  email: '',
-};
-
 export function findReceipt(id: string | undefined) {
   return receipts.find((r) => r.id === id);
-}
-
-export function findCategory(id: string | null | undefined) {
-  return categories.find((c) => c.id === id);
-}
-
-/** Case-insensitive search on product and store */
-export function matchesQuery(receipt: Receipt, query: string) {
-  const q = query.trim().toLowerCase();
-  return !q || receipt.product.toLowerCase().includes(q) || receipt.store.toLowerCase().includes(q);
 }
