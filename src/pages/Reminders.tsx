@@ -6,10 +6,7 @@ import usePageData from '../hooks/usePageData';
 
 /** "Áminningar": upcoming return-deadline and warranty reminders */
 export default function Reminders() {
-  const loadData = useCallback(
-    () => Promise.all([getReminders(), getReceipts()]),
-    [],
-  );
+  const loadData = useCallback(() => Promise.all([getReminders(), getReceipts()]), []);
   const { data, loading, error, reload } = usePageData(loadData);
 
   if (loading || error) {

@@ -18,11 +18,7 @@ export default function ReceiptDetail() {
   const [reminderSaved, setReminderSaved] = useState(false);
   const loadData = useCallback(
     () =>
-      Promise.all([
-        id ? getReceipt(id) : Promise.resolve(null),
-        getCategories(),
-        getReminders(),
-      ]),
+      Promise.all([id ? getReceipt(id) : Promise.resolve(null), getCategories(), getReminders()]),
     [id],
   );
   const { data, loading, error, reload } = usePageData(loadData);
@@ -114,7 +110,10 @@ export default function ReceiptDetail() {
           <InfoRow label="Upphæð" value={formatISK(receiptData.amount)} />
           <InfoRow
             label="Flokkur"
-            value={categories.find((category) => category.id === receiptData.categoryId)?.name ?? 'Enginn'}
+            value={
+              categories.find((category) => category.id === receiptData.categoryId)?.name ??
+              'Enginn'
+            }
             mono={false}
           />
         </section>
@@ -148,10 +147,7 @@ export default function ReceiptDetail() {
 
       <div className="actions">
         <div className="thumb-row">
-          <PaperThumbnail
-            src={receiptData.imageUrl}
-            alt={`Kvittun frá ${receiptData.store}`}
-          />
+          <PaperThumbnail src={receiptData.imageUrl} alt={`Kvittun frá ${receiptData.store}`} />
           <Button to={`/receipts/${receiptData.id}/paper`} variant="secondary">
             Opna kvittun
           </Button>
@@ -159,7 +155,12 @@ export default function ReceiptDetail() {
         <Button to={`/receipts/${receiptData.id}/edit`}>Breyta upplýsingum</Button>
       </div>
 
-      <Button variant="secondary" className="btn--danger" onClick={removeReceipt} disabled={deleting}>
+      <Button
+        variant="secondary"
+        className="btn--danger"
+        onClick={removeReceipt}
+        disabled={deleting}
+      >
         {deleting ? 'Eyði…' : 'Eyða kvittun'}
       </Button>
       {deleteError && (

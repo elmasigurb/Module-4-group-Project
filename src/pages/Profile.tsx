@@ -7,10 +7,7 @@ import usePageData from '../hooks/usePageData';
 
 /** "Mínar upplýsingar": user details and categories */
 export default function Profile() {
-  const loadData = useCallback(
-    () => Promise.all([getCategories(), getCurrentUser()]),
-    [],
-  );
+  const loadData = useCallback(() => Promise.all([getCategories(), getCurrentUser()]), []);
   const { data, loading, error, reload } = usePageData(loadData);
   const [categoryName, setCategoryName] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
@@ -63,13 +60,7 @@ export default function Profile() {
     <div className="page page--narrow">
       <h1 className="page-title">Mínar upplýsingar</h1>
 
-      <Field
-        label="Netfang"
-        size="compact"
-        type="email"
-        value={user?.email ?? ''}
-        readOnly
-      />
+      <Field label="Netfang" size="compact" type="email" value={user?.email ?? ''} readOnly />
 
       <h2 className="section-title">Mínir flokkar</h2>
       <form className="stack" onSubmit={addCategory}>
