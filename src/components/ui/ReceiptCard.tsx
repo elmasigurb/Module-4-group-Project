@@ -8,7 +8,7 @@ import PaperThumbnail from './PaperThumbnail';
 export default function ReceiptCard({ receipt }: { receipt: Receipt }) {
   return (
     <Link to={`/receipts/${receipt.id}`} className="receipt-card">
-      <PaperThumbnail />
+      <PaperThumbnail src={receipt.imageUrl} alt={`Kvittun frá ${receipt.store}`} />
       <div className="receipt-card__body">
         <p className="receipt-card__title">
           {receipt.product} · {receipt.store}

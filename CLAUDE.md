@@ -14,13 +14,13 @@ An app for keeping track of receipts, return deadlines and warranties.
 ## Requirements
 
 - React + TypeScript (strict), Vite, React Router (`react-router` v7)
-- 2 APIs: **Claude API (vision)** to read receipts, and **Supabase** (database, auth, storage)
+- 2 APIs: **Cloudinary** (stores and serves receipt images) and **Supabase** (database, auth)
 - 1 MCP server we build ourselves: `/mcp-server` (kvitt-mcp)
 - **Responsive:** must work on mobile and scale to desktop screens
 
 ## Rules
 
-- API keys must NEVER be in frontend code. The Claude API is called through a Supabase Edge Function. Secrets go in `.env` (in .gitignore) and new variables are added to `.env.example`.
+- API keys and secrets must NEVER be in frontend code. Cloudinary uploads use an unsigned upload preset, so the Cloudinary API secret is never used in the app. Secrets go in `.env` (in .gitignore) and new variables are added to `.env.example`.
 - `src/types` is the data model. Use it in the app, in Supabase and in the MCP server.
 - Colors, fonts and spacing come from `src/styles/tokens.css`. No hard-coded values in components.
 - Mobile first. Breakpoints: tablet ≥ 640px, desktop ≥ 900px (sidebar navigation). Every new screen must be checked at both mobile and desktop widths. Use the layout helpers in `global.css` (`.page`, `.page--narrow`, `.split`, `.receipt-list`, `.actions`).
@@ -38,6 +38,6 @@ Figma file "Group project 3 Main": the **Hi fi** page for screens and the **Kvit
 2. Design system: Storybook component library set up (`npm run storybook`). Still need to sync tokens and components with Figma
 3. ✅ Screens with mock data (`src/data/mockData.ts`), responsive. Needs fine-tuning against Figma
 4. Supabase: tables (with Row Level Security), auth, saving receipts, image storage
-5. Scanning: Edge Function that sends an image/PDF to the Claude API and returns `ScannedReceipt` JSON
+5. ✅ Receipt images: upload to Cloudinary on "Skanna kvittun" (`src/lib/cloudinary.ts`), thumbnails via Cloudinary transformations. The user fills in the details by hand (no automatic reading). Saving `imageUrl` with the receipt is part of phase 4
 6. Reminders for return deadlines and warranties
 7. MCP server (see `mcp-server/README.md`), test with MCP Inspector and connect to Claude Desktop

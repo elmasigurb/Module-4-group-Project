@@ -19,6 +19,7 @@
   --color-text: #292720;
   --color-text-muted: #696257;
   --color-border: #ddd5c9;
+  --color-error: #a3352b; /* error messages (our own, 6.8:1 on white) */
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

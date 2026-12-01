@@ -1,6 +1,7 @@
 import { useParams } from 'react-router';
 import { findReceipt } from '../data/mockData';
 import { formatDate, formatISK } from '../lib/format';
+import { receiptImageUrl } from '../lib/cloudinary';
 import { Button } from '../components/ui';
 import './ReceiptPaperView.css';
 
@@ -14,7 +15,12 @@ export default function ReceiptPaperView() {
       <div className="paper mono">
         {!receipt && <p>Kvittun fannst ekki.</p>}
 
-        {receipt?.imageUrl && <img src={receipt.imageUrl} alt={`Kvittun frá ${receipt.store}`} />}
+        {receipt?.imageUrl && (
+          <img
+            src={receiptImageUrl(receipt.imageUrl, 'full')}
+            alt={`Kvittun frá ${receipt.store}`}
+          />
+        )}
 
         {receipt && !receipt.imageUrl && (
           <>
