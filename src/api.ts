@@ -20,7 +20,9 @@ export async function signOut() {
 }
 
 export async function getCurrentUser() {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   return user;
 }
 
@@ -32,9 +34,7 @@ export async function uploadReceiptImage(file: File): Promise<string> {
   const ext = file.name.split('.').pop();
   const filePath = `${user.id}/${Date.now()}.${ext}`;
 
-  const { error } = await supabase.storage
-    .from('receipts')
-    .upload(filePath, file);
+  const { error } = await supabase.storage.from('receipts').upload(filePath, file);
 
   if (error) throw error;
   return filePath;
@@ -42,9 +42,7 @@ export async function uploadReceiptImage(file: File): Promise<string> {
 
 export async function getReceiptImageUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
-  const { data, error } = await supabase.storage
-    .from('receipts')
-    .createSignedUrl(path, 3600);
+  const { data, error } = await supabase.storage.from('receipts').createSignedUrl(path, 3600);
   if (error) return null;
   return data.signedUrl;
 }

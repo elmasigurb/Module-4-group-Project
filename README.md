@@ -26,12 +26,12 @@ Use DevTools → Toggle device toolbar to test the different sizes.
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format code with Prettier |
+| Command          | What it does                        |
+| ---------------- | ----------------------------------- |
+| `npm run dev`    | Start the dev server                |
+| `npm run build`  | Type-check and build for production |
+| `npm run lint`   | Run ESLint                          |
+| `npm run format` | Format code with Prettier           |
 
 ## Project structure
 
@@ -48,17 +48,17 @@ mcp-server/     Read-only kvitt-mcp server, tests and setup instructions
 
 ## Screens and routes
 
-| Screen (Figma name) | Component | Route |
-| --- | --- | --- |
-| Heim | `Home` | `/` |
-| Skanna kvittun | `ScanReceipt` | `/scan` |
-| Yfirfara og vista | `ReviewReceipt` | `/scan/review` |
-| Skoða safn / Mínar kvittanir | `Receipts` | `/receipts` |
-| Skoða kvittun | `ReceiptDetail` | `/receipts/:id` |
-| Kvittun · Pappírsforskoðun | `ReceiptPaperView` | `/receipts/:id/paper` |
-| Skoða flokk | `CategoryDetail` | `/categories/:id` |
-| Áminningar | `Reminders` | `/reminders` |
-| Mínar upplýsingar | `Profile` | `/profile` |
+| Screen (Figma name)          | Component          | Route                 |
+| ---------------------------- | ------------------ | --------------------- |
+| Heim                         | `Home`             | `/`                   |
+| Skanna kvittun               | `ScanReceipt`      | `/scan`               |
+| Yfirfara og vista            | `ReviewReceipt`    | `/scan/review`        |
+| Skoða safn / Mínar kvittanir | `Receipts`         | `/receipts`           |
+| Skoða kvittun                | `ReceiptDetail`    | `/receipts/:id`       |
+| Kvittun · Pappírsforskoðun   | `ReceiptPaperView` | `/receipts/:id/paper` |
+| Skoða flokk                  | `CategoryDetail`   | `/categories/:id`     |
+| Áminningar                   | `Reminders`        | `/reminders`          |
+| Mínar upplýsingar            | `Profile`          | `/profile`            |
 
 ## Team workflow
 
