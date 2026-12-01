@@ -43,7 +43,7 @@ src/
   lib/          Helpers (e.g. formatting ISK amounts and dates)
   styles/       Design tokens and global CSS
   types/        Data model (shared with the MCP server)
-mcp-server/     kvitt-mcp (phase 7)
+mcp-server/     Read-only kvitt-mcp server, tests and setup instructions
 ```
 
 ## Screens and routes
@@ -66,3 +66,7 @@ mcp-server/     kvitt-mcp (phase 7)
 - Merge into `main` through pull requests
 - Commit messages in English
 - `.env` is **never** committed
+
+## MCP server
+
+Our local `kvitt-mcp` server exposes three read-only tools for receipts and saved reminders. Run `npm run mcp:build` and `npm run mcp:demo` to start with synthetic data, or follow [the MCP setup guide](mcp-server/README.md) to connect your Supabase session and an MCP client. Run `npm run mcp:test` to verify it. Requires Node.js 22.9+.

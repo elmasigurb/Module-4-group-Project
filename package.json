@@ -10,14 +10,19 @@
     "format": "prettier --write .",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "mcp:build": "tsc -p mcp-server/tsconfig.json",
+    "mcp:start": "node --env-file-if-exists=mcp-server/.env mcp-server/dist/mcp-server/src/index.js",
+    "mcp:demo": "node mcp-server/dist/mcp-server/src/index.js --demo",
+    "mcp:test": "npm run mcp:build && node --test mcp-server/dist/mcp-server/src/*.test.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/supabase-js": "^2.119.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router": "^7.6.0"
+    "react-router": "^7.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "latest",
