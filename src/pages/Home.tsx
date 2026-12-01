@@ -1,9 +1,23 @@
+import { useCallback } from 'react';
 import { Link } from 'react-router';
-import { receipts } from '../data/mockData';
+import { getReceipts } from '../api';
 import { Button, CategoryTile, ReceiptCard } from '../components/ui';
+import PageStatus from '../components/PageStatus';
+import usePageData from '../hooks/usePageData';
 
 export default function Home() {
-  const recent = [...receipts]
+  const loadReceipts = useCallback(() => getReceipts(), []);
+  const { data: receipts, loading, error, reload } = usePageData(loadReceipts);
+
+  if (loading || error) {
+    return (
+      <div className="page">
+        <PageStatus loading={loading} error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  const recent = [...(receipts ?? [])]
     .sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate))
     .slice(0, 6);
 

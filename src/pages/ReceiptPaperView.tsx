@@ -1,14 +1,29 @@
+import { useCallback } from 'react';
 import { useParams } from 'react-router';
-import { findReceipt } from '../data/mockData';
+import { getReceipt } from '../api';
 import { formatDate, formatISK } from '../lib/format';
 import { receiptImageUrl } from '../lib/cloudinary';
 import { Button } from '../components/ui';
+import PageStatus from '../components/PageStatus';
+import usePageData from '../hooks/usePageData';
 import './ReceiptPaperView.css';
 
 /** "Kvittun · Pappírsforskoðun": shows the receipt as it looks on paper */
 export default function ReceiptPaperView() {
   const { id } = useParams();
-  const receipt = findReceipt(id);
+  const loadReceipt = useCallback(
+    () => (id ? getReceipt(id) : Promise.resolve(null)),
+    [id],
+  );
+  const { data: receipt, loading, error, reload } = usePageData(loadReceipt);
+
+  if (loading || error) {
+    return (
+      <div className="paper-view">
+        <PageStatus loading={loading} error={error} onRetry={reload} />
+      </div>
+    );
+  }
 
   return (
     <div className="paper-view">

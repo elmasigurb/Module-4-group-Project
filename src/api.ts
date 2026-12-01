@@ -22,7 +22,9 @@ export async function signOut() {
 export async function getCurrentUser() {
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
+  if (error) throw error;
   return user;
 }
 
@@ -43,15 +45,15 @@ export async function uploadReceiptImage(file: File): Promise<string> {
 export async function getReceiptImageUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
   const { data, error } = await supabase.storage.from('receipts').createSignedUrl(path, 3600);
-  if (error) return null;
+  if (error) throw error;
   return data.signedUrl;
 }
 
 // ==================== CATEGORIES ====================
 export async function getCategories(): Promise<Category[]> {
-  const { data, error } = await supabase.from('categories').select('*');
+  const { data, error } = await supabase.from('categories').select('id, name');
   if (error) throw error;
-  return data || [];
+  return data;
 }
 
 export async function createCategory(name: string): Promise<Category> {
@@ -61,7 +63,7 @@ export async function createCategory(name: string): Promise<Category> {
   const { data, error } = await supabase
     .from('categories')
     .insert([{ name, user_id: user.id }])
-    .select()
+    .select('id, name')
     .single();
   if (error) throw error;
   return data;
@@ -71,11 +73,26 @@ export async function createCategory(name: string): Promise<Category> {
 export async function getReceipts(): Promise<Receipt[]> {
   const { data, error } = await supabase
     .from('receipts')
-    .select('*')
+    .select(
+      'id, product, store, purchaseDate, amount, categoryId, returnDeadline, warrantyUntil, imageUrl, note',
+    )
     .order('purchaseDate', { ascending: false });
 
   if (error) throw error;
-  return data || [];
+  return data;
+}
+
+export async function getReceipt(id: string): Promise<Receipt | null> {
+  const { data, error } = await supabase
+    .from('receipts')
+    .select(
+      'id, product, store, purchaseDate, amount, categoryId, returnDeadline, warrantyUntil, imageUrl, note',
+    )
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function createReceipt(receipt: Omit<Receipt, 'id'>): Promise<Receipt> {
@@ -84,19 +101,37 @@ export async function createReceipt(receipt: Omit<Receipt, 'id'>): Promise<Recei
 
   const { data, error } = await supabase
     .from('receipts')
-    .insert([{ ...receipt, user_id: user.id }])
-    .select()
+    .insert({
+      user_id: user.id,
+      product: receipt.product,
+      store: receipt.store,
+      purchaseDate: receipt.purchaseDate,
+      amount: receipt.amount,
+      categoryId: receipt.categoryId,
+      returnDeadline: receipt.returnDeadline,
+      warrantyUntil: receipt.warrantyUntil,
+      imageUrl: receipt.imageUrl,
+      note: receipt.note ?? null,
+    })
+    .select(
+      'id, product, store, purchaseDate, amount, categoryId, returnDeadline, warrantyUntil, imageUrl, note',
+    )
     .single();
   if (error) throw error;
   return data;
 }
 
-export async function updateReceipt(id: string, updates: Partial<Receipt>): Promise<Receipt> {
+export async function updateReceipt(
+  id: string,
+  updates: Partial<Omit<Receipt, 'id'>>,
+): Promise<Receipt> {
   const { data, error } = await supabase
     .from('receipts')
     .update(updates)
     .eq('id', id)
-    .select()
+    .select(
+      'id, product, store, purchaseDate, amount, categoryId, returnDeadline, warrantyUntil, imageUrl, note',
+    )
     .single();
   if (error) throw error;
   return data;
@@ -109,7 +144,28 @@ export async function deleteReceipt(id: string): Promise<void> {
 
 // ==================== REMINDERS ====================
 export async function getReminders(): Promise<Reminder[]> {
-  const { data, error } = await supabase.from('reminders').select('*');
+  const { data, error } = await supabase
+    .from('reminders')
+    .select('id, receiptId, date, type')
+    .order('date', { ascending: true });
   if (error) throw error;
-  return data || [];
+  return data;
+}
+
+export async function createReminder(
+  receiptId: string,
+  date: string,
+  type: Reminder['type'],
+): Promise<Reminder> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error('User not logged in');
+
+  const { data, error } = await supabase
+    .from('reminders')
+    .insert({ user_id: user.id, receiptId, date, type })
+    .select('id, receiptId, date, type')
+    .single();
+
+  if (error) throw error;
+  return data;
 }

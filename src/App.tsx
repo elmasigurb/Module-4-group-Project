@@ -1,4 +1,7 @@
-import { Route, Routes } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Route, Routes, Navigate } from 'react-router';
+import { getCurrentUser } from './api';
+import Auth from './components/Auth';
 import AppLayout from './components/layout/AppLayout';
 import Home from './pages/Home';
 import ScanReceipt from './pages/ScanReceipt';
@@ -11,9 +14,32 @@ import Reminders from './pages/Reminders';
 import Profile from './pages/Profile';
 
 export default function App() {
+  const [session, setSession] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getCurrentUser()
+      .then((user) => {
+        setSession(!!user);
+      })
+      .catch(() => setSession(false))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        Hleður...
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <Auth onLoginSuccess={() => setSession(true)} />;
+  }
+
   return (
     <Routes>
-      {/* Screens with header and navigation */}
       <Route element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="scan" element={<ScanReceipt />} />
@@ -25,8 +51,8 @@ export default function App() {
         <Route path="profile" element={<Profile />} />
       </Route>
 
-      {/* Full screen, no navigation */}
       <Route path="receipts/:id/paper" element={<ReceiptPaperView />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
