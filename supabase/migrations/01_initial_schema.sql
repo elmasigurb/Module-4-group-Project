@@ -52,20 +52,4 @@ CREATE POLICY "Users can insert their own reminders" ON public.reminders FOR INS
 CREATE POLICY "Users can update their own reminders" ON public.reminders FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete their own reminders" ON public.reminders FOR DELETE USING (auth.uid() = user_id);
 
--- 4. Create private storage bucket for receipts
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('receipts', 'receipts', false)
-ON CONFLICT (id) DO NOTHING;
-
--- Storage RLS Policies
-CREATE POLICY "Users can upload their own receipt files"
-ON storage.objects FOR INSERT TO authenticated
-WITH CHECK (bucket_id = 'receipts' AND (storage.foldername(name))[1] = auth.uid()::text);
-
-CREATE POLICY "Users can view their own receipt files"
-ON storage.objects FOR SELECT TO authenticated
-USING (bucket_id = 'receipts' AND (storage.foldername(name))[1] = auth.uid()::text);
-
-CREATE POLICY "Users can delete their own receipt files"
-ON storage.objects FOR DELETE TO authenticated
-USING (bucket_id = 'receipts' AND (storage.foldername(name))[1] = auth.uid()::text);
+-- Receipt images are stored in Cloudinary (see src/lib/cloudinary.ts), not in Supabase Storage.

@@ -28,27 +28,6 @@ export async function getCurrentUser() {
   return user;
 }
 
-// ==================== STORAGE ====================
-export async function uploadReceiptImage(file: File): Promise<string> {
-  const user = await getCurrentUser();
-  if (!user) throw new Error('User not logged in');
-
-  const ext = file.name.split('.').pop();
-  const filePath = `${user.id}/${Date.now()}.${ext}`;
-
-  const { error } = await supabase.storage.from('receipts').upload(filePath, file);
-
-  if (error) throw error;
-  return filePath;
-}
-
-export async function getReceiptImageUrl(path: string | null): Promise<string | null> {
-  if (!path) return null;
-  const { data, error } = await supabase.storage.from('receipts').createSignedUrl(path, 3600);
-  if (error) throw error;
-  return data.signedUrl;
-}
-
 // ==================== CATEGORIES ====================
 export async function getCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from('categories').select('id, name');

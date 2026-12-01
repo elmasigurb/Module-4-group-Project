@@ -30,14 +30,16 @@ An app for keeping track of receipts, return deadlines and warranties.
 
 ## Design
 
-Figma file "Group project 3 Main": the **Hi fi** page for screens and the **Kvitt · Viðmótseiningar** frame for components. Use the Figma MCP to read the design (configured in `.mcp.json`; each team member logs in with `/mcp` → figma). The Figma design is mobile only; the desktop layout is our own extension of it. The values in `tokens.css` are temporary and need to be synced with Figma.
+Figma file "Group project 3 Main": the **Hi fi** page for screens and the **Kvitt · Viðmótseiningar** frame for components. Use the Figma MCP to read the design (configured in `.mcp.json`; each team member logs in with `/mcp` → figma). The Figma design is mobile only; the desktop layout is our own extension of it. The values in `tokens.css` are synced with Figma.
 
 ## Phases
 
 1. ✅ Setup: Vite, routing, project structure
-2. Design system: Storybook component library set up (`npm run storybook`). Still need to sync tokens and components with Figma
-3. ✅ Screens with mock data (`src/data/mockData.ts`), responsive. Needs fine-tuning against Figma
-4. Supabase: tables (with Row Level Security), auth, saving receipts, image storage
-5. ✅ Receipt images: upload to Cloudinary on "Skanna kvittun" (`src/lib/cloudinary.ts`), thumbnails via Cloudinary transformations. The user fills in the details by hand (no automatic reading). Saving `imageUrl` with the receipt is part of phase 4
+2. ✅ Design system: Storybook component library (`npm run storybook`), tokens and components synced with Figma
+3. ✅ Screens, responsive (mobile + desktop). `src/data/mockData.ts` is only used by Storybook
+4. ✅ Supabase: tables with Row Level Security (`supabase/migrations/`), auth, saving receipts and categories (`src/api.ts`)
+5. ✅ Receipt images: upload to Cloudinary on "Skanna kvittun" (`src/lib/cloudinary.ts`), thumbnails via Cloudinary transformations. The user fills in the details by hand (no automatic reading)
 6. Reminders for return deadlines and warranties
 7. MCP server (see `mcp-server/README.md`), test with MCP Inspector and connect to Claude Desktop
+
+Still missing in the UI: sign out (`signOut`), editing and deleting receipts (`updateReceipt`, `deleteReceipt`) exist in `src/api.ts` but have no buttons yet.
