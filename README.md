@@ -45,6 +45,15 @@ Receipt images are stored in Cloudinary (free plan, no credit card). Each team m
 
 Neither value is a secret (the API secret is never used in the app). Images are public to anyone who has the URL, so use test receipts.
 
+## Deployment (Vercel)
+
+The app is hosted on Vercel and deploys automatically on every push to `main`.
+
+- Framework preset: **Vite**, build command `npm run build`, output directory `dist`
+- Environment variables (Project Settings → Environment Variables): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET`
+- `vercel.json` sends every route to `index.html`, so React Router routes like `/receipts` work on refresh
+- In Supabase (Authentication → URL Configuration), the **Site URL** is the Vercel URL, so email confirmation links open the hosted app
+
 ## Scripts
 
 | Command          | What it does                        |
