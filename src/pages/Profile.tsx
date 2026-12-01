@@ -57,7 +57,7 @@ export default function Profile() {
       />
 
       <h2 className="section-title">Mínir flokkar</h2>
-      <form onSubmit={addCategory}>
+      <form className="stack" onSubmit={addCategory}>
         <Field
           label="Nýr flokkur"
           size="compact"
