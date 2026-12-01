@@ -38,13 +38,3 @@ export interface User {
   name: string;
   email: string;
 }
-
-/** What the Claude API returns after reading a photo of a receipt */
-export interface ScannedReceipt {
-  store: string | null;
-  product: string | null;
-  purchaseDate: string | null;
-  amount: number | null;
-  returnDeadline: string | null;
-  warrantyUntil: string | null;
-}

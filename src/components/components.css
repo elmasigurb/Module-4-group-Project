@@ -291,6 +291,14 @@
   width: 80%;
 }
 
+/* Real receipt image (Cloudinary) in the same frame as the drawing */
+.paper-thumb--image {
+  display: block;
+  padding: 0;
+  object-fit: cover;
+  object-position: top;
+}
+
 /* Thumbnail + action next to it (review and detail screens) */
 .thumb-row {
   display: flex;
@@ -579,4 +587,14 @@
   text-align: center;
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
+}
+
+/* ---------- Form status (upload progress and errors) ---------- */
+.form-status {
+  min-height: var(--leading-sm);
+  font-size: var(--text-sm);
+}
+
+.form-status__error {
+  color: var(--color-error);
 }

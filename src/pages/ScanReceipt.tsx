@@ -1,17 +1,30 @@
-import { useRef, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { BackLink, Button, Icon } from '../components/ui';
+import { UploadError, uploadReceiptImage } from '../lib/cloudinary';
 
 export default function ScanReceipt() {
   const navigate = useNavigate();
+  const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO (phase 5): send the file to a Supabase Edge Function that calls the Claude API,
-  // then pass the result on to the review screen.
-  function handleFile(e: ChangeEvent<HTMLInputElement>) {
+  // Uploads the image to Cloudinary, then goes to the review screen with the image URL.
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = ''; // allow choosing the same file again after an error
     if (!file) return;
-    navigate('/scan/review', { state: { fileName: file.name } });
+
+    setError(null);
+    setUploading(true);
+    try {
+      const image = await uploadReceiptImage(file);
+      navigate('/scan/review', { state: { imageUrl: image.url } });
+    } catch (err) {
+      setError(err instanceof UploadError ? err.message : 'Eitthvað fór úrskeiðis. Reyndu aftur.');
+      setUploading(false);
+    }
   }
 
   return (
@@ -31,18 +44,36 @@ export default function ScanReceipt() {
         </div>
 
         <div className="stack">
+          {/* Two inputs: one opens the camera on phones, the other the file picker */}
           <input
-            ref={fileInput}
+            ref={cameraInput}
             type="file"
-            accept="image/*,application/pdf"
+            accept="image/*"
             capture="environment"
             hidden
             onChange={handleFile}
           />
-          <Button onClick={() => fileInput.current?.click()}>Taka mynd</Button>
-          <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*,application/pdf"
+            hidden
+            onChange={handleFile}
+          />
+          <Button disabled={uploading} onClick={() => cameraInput.current?.click()}>
+            {uploading ? 'Hleð upp mynd…' : 'Taka mynd'}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={uploading}
+            onClick={() => fileInput.current?.click()}
+          >
             Hlaða upp mynd eða PDF
           </Button>
+
+          <p className="form-status" role="status" aria-live="polite">
+            {error && <span className="form-status__error">{error}</span>}
+          </p>
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ An app for keeping track of receipts, return deadlines and warranties. Module 4 
 
 The app UI is in Icelandic. Code, comments, commits and docs are in English.
 
-**Tech:** React + TypeScript (Vite), React Router, Supabase, Claude API (vision) and our own MCP server (`/mcp-server`).
+**Tech:** React + TypeScript (Vite), React Router, Supabase, Cloudinary and our own MCP server (`/mcp-server`).
 
 ## Getting started
 
@@ -23,6 +23,27 @@ The app is responsive:
 - **Desktop** (≥ 900px): sidebar navigation and multi-column layouts
 
 Use DevTools → Toggle device toolbar to test the different sizes.
+
+## Cloudinary setup (receipt images)
+
+Receipt images are stored in Cloudinary (free plan, no credit card). Each team member can use the shared values in `.env`; only one person needs to create the account.
+
+1. Sign up at [cloudinary.com](https://cloudinary.com) and copy the **Cloud name** from the Dashboard.
+2. Go to **Settings → Upload → Upload presets → Add upload preset**:
+   - Signing mode: **Unsigned**
+   - Folder: `kvitt`
+   - Allowed formats: `jpg, png, webp, heic, pdf`
+   - Max file size: `10000000` (10 MB)
+   - Use filename / unique filename: off / on
+3. Save and copy the preset name.
+4. Put both values in `.env`:
+   ```
+   VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
+   VITE_CLOUDINARY_UPLOAD_PRESET=your-preset-name
+   ```
+5. For PDF thumbnails: **Settings → Security → Allow delivery of PDF and ZIP files**.
+
+Neither value is a secret (the API secret is never used in the app). Images are public to anyone who has the URL, so use test receipts.
 
 ## Scripts
 
