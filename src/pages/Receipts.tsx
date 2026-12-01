@@ -1,11 +1,33 @@
-import { useState } from 'react';
-import { categories, matchesQuery, receipts } from '../data/mockData';
+import { useCallback, useState } from 'react';
+import { getCategories, getReceipts } from '../api';
 import { CategoryTile, ReceiptCard, SearchBox } from '../components/ui';
+import PageStatus from '../components/PageStatus';
+import usePageData from '../hooks/usePageData';
 
 /** "Mínar kvittanir" / "Skoða safn": all receipts with search and categories */
 export default function Receipts() {
   const [query, setQuery] = useState('');
-  const results = receipts.filter((r) => matchesQuery(r, query));
+  const loadData = useCallback(
+    () => Promise.all([getCategories(), getReceipts()]),
+    [],
+  );
+  const { data, loading, error, reload } = usePageData(loadData);
+
+  if (loading || error) {
+    return (
+      <div className="page">
+        <PageStatus loading={loading} error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  const [categories, receipts] = data ?? [[], []];
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const results = receipts.filter(
+    (receipt) =>
+      receipt.product.toLocaleLowerCase().includes(normalizedQuery) ||
+      receipt.store.toLocaleLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <div className="page">

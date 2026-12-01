@@ -1,35 +1,80 @@
-import { useState } from 'react';
-import { categories, currentUser } from '../data/mockData';
+import { useCallback, useState, type FormEvent } from 'react';
+import { createCategory, getCategories, getCurrentUser } from '../api';
 import { Button, CategoryTile, Field } from '../components/ui';
+import PageStatus from '../components/PageStatus';
+import usePageData from '../hooks/usePageData';
 
 /** "Mínar upplýsingar": user details and categories */
 export default function Profile() {
-  // TODO (phase 4): load and save with Supabase auth
-  const [name, setName] = useState(currentUser.name);
-  const [email, setEmail] = useState(currentUser.email);
+  const loadData = useCallback(
+    () => Promise.all([getCategories(), getCurrentUser()]),
+    [],
+  );
+  const { data, loading, error, reload } = usePageData(loadData);
+  const [categoryName, setCategoryName] = useState('');
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+
+  if (loading || error) {
+    return (
+      <div className="page page--narrow">
+        <PageStatus loading={loading} error={error} onRetry={reload} />
+      </div>
+    );
+  }
+
+  const [categories, user] = data ?? [[], null];
+
+  async function addCategory(event: FormEvent) {
+    event.preventDefault();
+    const name = categoryName.trim();
+    if (!name) return;
+
+    setSavingCategory(true);
+    setCategoryError(null);
+    try {
+      await createCategory(name);
+      setCategoryName('');
+      reload();
+    } catch (cause) {
+      console.error('Failed to create category', cause);
+      setCategoryError('Ekki tókst að bæta við flokknum. Reyndu aftur.');
+    } finally {
+      setSavingCategory(false);
+    }
+  }
 
   return (
     <div className="page page--narrow">
       <h1 className="page-title">Mínar upplýsingar</h1>
 
       <Field
-        label="Nafn"
-        size="compact"
-        placeholder="Nafnið þitt"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <Field
         label="Netfang"
         size="compact"
         type="email"
-        placeholder="Netfangið þitt"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        value={user?.email ?? ''}
+        readOnly
       />
 
       <h2 className="section-title">Mínir flokkar</h2>
-      <Button variant="secondary">Breyta eða bæta við flokki</Button>
+      <form onSubmit={addCategory}>
+        <Field
+          label="Nýr flokkur"
+          size="compact"
+          placeholder="Heiti flokks"
+          value={categoryName}
+          onChange={(event) => setCategoryName(event.target.value)}
+          required
+        />
+        {categoryError && (
+          <p className="form-status form-status__error" role="alert">
+            {categoryError}
+          </p>
+        )}
+        <Button type="submit" variant="secondary" disabled={savingCategory}>
+          {savingCategory ? 'Vista…' : 'Bæta við flokki'}
+        </Button>
+      </form>
       <div className="grid-2">
         {categories.map((c) => (
           <CategoryTile key={c.id} to={`/categories/${c.id}`} label={c.name} />

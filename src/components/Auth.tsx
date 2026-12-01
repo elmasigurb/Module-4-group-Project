@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { authService } from '../src/services/supabaseService';
+import { signIn, signUp } from '../api';
 
-export function AuthComponent() {
+type AuthProps = {
+  onLoginSuccess: () => void;
+};
+
+export default function Auth({ onLoginSuccess }: AuthProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -12,10 +16,10 @@ export function AuthComponent() {
     setLoading(true);
     setErrorMsg('');
     try {
-      await authService.signUp(email, password);
-      alert('Check your email for the confirmation link!');
-    } catch (error: any) {
-      setErrorMsg(error.message);
+      await signUp(email, password);
+      alert('Skoðaðu tölvupóstinn þinn til að staðfesta aðganginn!');
+    } catch (error: unknown) {
+      setErrorMsg(error instanceof Error ? error.message : 'Villa kom upp.');
     } finally {
       setLoading(false);
     }
@@ -26,10 +30,10 @@ export function AuthComponent() {
     setLoading(true);
     setErrorMsg('');
     try {
-      await authService.signIn(email, password);
-      window.location.reload();
-    } catch (error: any) {
-      setErrorMsg(error.message);
+      await signIn(email, password);
+      onLoginSuccess();
+    } catch (error: unknown) {
+      setErrorMsg(error instanceof Error ? error.message : 'Villa kom upp.');
     } finally {
       setLoading(false);
     }
@@ -37,26 +41,26 @@ export function AuthComponent() {
 
   return (
     <div className="auth-container">
-      <h2>Welcome to Kvvtt</h2>
+      <h2>Velkomin í Kvitt</h2>
       {errorMsg && <p className="error">{errorMsg}</p>}
       <form>
         <input
           type="email"
-          placeholder="Email"
+          placeholder="Netfang"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <input
           type="password"
-          placeholder="Password"
+          placeholder="Lykilorð"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <button onClick={handleSignIn} disabled={loading}>
-          Sign In
+          Skrá inn
         </button>
         <button onClick={handleSignUp} disabled={loading}>
-          Sign Up
+          Nýskrá
         </button>
       </form>
     </div>

@@ -20,7 +20,7 @@ export interface Receipt {
   warrantyUntil: string | null;
   /** URL of the receipt image/PDF in Supabase Storage */
   imageUrl: string | null;
-  note?: string;
+  note?: string | null;
 }
 
 export type ReminderType = 'return' | 'warranty';
