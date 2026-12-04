@@ -6,6 +6,12 @@ The app UI is in Icelandic. Code, comments, commits and docs are in English.
 
 **Tech:** React + TypeScript (Vite), React Router, Supabase, Cloudinary and our own MCP server (`/mcp-server`).
 
+## AI report
+
+**[Read the AI report → module-4-group-project.vercel.app/report/](https://module-4-group-project.vercel.app/report/)**
+
+How we built Kvitt and how we used AI: try it, the problem, our decision log, what the AI got wrong, interactive code explanations and how we used AI. The source is [`report/index.html`](report/index.html); the Vite build copies it into the deployed site (see `copyAiReport` in `vite.config.ts`).
+
 ## Getting started
 
 ```bash
