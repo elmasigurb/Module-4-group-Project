@@ -1,108 +1,48 @@
 # Kvitt
 
-An app for keeping track of receipts, return deadlines and warranties. Module 4 group project.
+**Important receipts. One place to find them.**
 
-The app UI is in Icelandic. Code, comments, commits and docs are in English.
+Kvitt keeps receipts for important purchases in one place, together with their return deadlines and warranties. Module 4 group project (Connecting to the World) by Elma, Sultan and Valdís.
 
-**Tech:** React + TypeScript (Vite), React Router, Supabase, Cloudinary and our own MCP server (`/mcp-server`).
+**[Open the app](https://module-4-group-project.vercel.app)** · **[Read the AI report](https://module-4-group-project.vercel.app/report/)**
+
+## The problem
+
+Receipts end up in drawers, inboxes and photo rolls. When something breaks, people have to search several places to find the receipt and the warranty date. In our interviews with four people, records were stored in many different places, and one of the four could not find the receipt we asked about.
+
+## What Kvitt does
+
+- **Upload** a photo or PDF of a receipt
+- **Review and save** product, store, date, amount, category, return deadline and warranty
+- **Find** receipts again, sorted by date and grouped in categories
+- **See deadlines** for returns and warranties in one place
+- **Edit or delete** a receipt, and sign out
+- Works on a **phone** first, and scales up to a **desktop** layout with a sidebar
+
+The app is in Icelandic. Details are entered by hand; reading receipts automatically (OCR) is a possible next step.
+
+## How it is built
+
+- **React + TypeScript** with Vite and React Router, designed in **Figma** (lo-fi, style guide and hi-fi)
+- **Supabase** for accounts and data, with Row Level Security so each user only sees their own receipts
+- **Cloudinary** for receipt images, resized on the fly for thumbnails and full views
+- **kvitt-mcp**, our own read-only MCP server that lets an AI assistant read receipts and reminders
+- **Storybook** component library with design tokens shared with Figma, hosted on **Vercel**
+
+## Team
+
+| Who    | Main contributions                                                                 |
+| ------ | ---------------------------------------------------------------------------------- |
+| Elma   | Design sprint and design (with Valdís), most of the app code with help from Claude |
+| Sultan | Foundation of the style guide, the Supabase project and connecting the app to it   |
+| Valdís | Design sprint and design (with Elma), the kvitt-mcp server and connecting it       |
 
 ## AI report
 
-**[Read the AI report → module-4-group-project.vercel.app/report/](https://module-4-group-project.vercel.app/report/)**
+How we built Kvitt and how we used AI: the decision log, what the AI got wrong, interactive code explanations and more.
 
-How we built Kvitt and how we used AI: try it, the problem, our decision log, what the AI got wrong, interactive code explanations and how we used AI. The source is [`report/index.html`](report/index.html); the Vite build copies it into the deployed site (see `copyAiReport` in `vite.config.ts`).
+**→ [module-4-group-project.vercel.app/report/](https://module-4-group-project.vercel.app/report/)** (source: [`report/index.html`](report/index.html))
 
-## Getting started
+---
 
-```bash
-npm install
-cp .env.example .env   # fill in the values later (phase 4)
-npm run dev
-```
-
-Open the URL that appears (usually http://localhost:5173).
-
-The app is responsive:
-
-- **Mobile** (< 640px): single column with a bottom navigation bar, matching the Figma design
-- **Tablet** (≥ 640px): wider grids, buttons side by side
-- **Desktop** (≥ 900px): sidebar navigation and multi-column layouts
-
-Use DevTools → Toggle device toolbar to test the different sizes.
-
-## Cloudinary setup (receipt images)
-
-Receipt images are stored in Cloudinary (free plan, no credit card). Each team member can use the shared values in `.env`; only one person needs to create the account.
-
-1. Sign up at [cloudinary.com](https://cloudinary.com) and copy the **Cloud name** from the Dashboard.
-2. Go to **Settings → Upload → Upload presets → Add upload preset**:
-   - Signing mode: **Unsigned**
-   - Folder: `kvitt`
-   - Allowed formats: `jpg, png, webp, heic, pdf`
-   - Max file size: `10000000` (10 MB)
-   - Use filename / unique filename: off / on
-3. Save and copy the preset name.
-4. Put both values in `.env`:
-   ```
-   VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
-   VITE_CLOUDINARY_UPLOAD_PRESET=your-preset-name
-   ```
-5. For PDF thumbnails: **Settings → Security → Allow delivery of PDF and ZIP files**.
-
-Neither value is a secret (the API secret is never used in the app). Images are public to anyone who has the URL, so use test receipts.
-
-## Deployment (Vercel)
-
-The app is hosted on Vercel and deploys automatically on every push to `main`.
-
-- Framework preset: **Vite**, build command `npm run build`, output directory `dist`
-- Environment variables (Project Settings → Environment Variables): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET`
-- `vercel.json` sends every route to `index.html`, so React Router routes like `/receipts` work on refresh
-- In Supabase (Authentication → URL Configuration), the **Site URL** is the Vercel URL, so email confirmation links open the hosted app
-
-## Scripts
-
-| Command          | What it does                        |
-| ---------------- | ----------------------------------- |
-| `npm run dev`    | Start the dev server                |
-| `npm run build`  | Type-check and build for production |
-| `npm run lint`   | Run ESLint                          |
-| `npm run format` | Format code with Prettier           |
-
-## Project structure
-
-```
-src/
-  components/   Reusable components (from "Kvitt · Viðmótseiningar" in Figma)
-  pages/        One file per screen (from the "Hi fi" page in Figma)
-  data/         Mock data until Supabase is connected
-  lib/          Helpers (e.g. formatting ISK amounts and dates)
-  styles/       Design tokens and global CSS
-  types/        Data model (shared with the MCP server)
-mcp-server/     Read-only kvitt-mcp server, tests and setup instructions
-```
-
-## Screens and routes
-
-| Screen (Figma name)          | Component          | Route                 |
-| ---------------------------- | ------------------ | --------------------- |
-| Heim                         | `Home`             | `/`                   |
-| Skanna kvittun               | `ScanReceipt`      | `/scan`               |
-| Yfirfara og vista            | `ReviewReceipt`    | `/scan/review`        |
-| Skoða safn / Mínar kvittanir | `Receipts`         | `/receipts`           |
-| Skoða kvittun                | `ReceiptDetail`    | `/receipts/:id`       |
-| Kvittun · Pappírsforskoðun   | `ReceiptPaperView` | `/receipts/:id/paper` |
-| Skoða flokk                  | `CategoryDetail`   | `/categories/:id`     |
-| Áminningar                   | `Reminders`        | `/reminders`          |
-| Mínar upplýsingar            | `Profile`          | `/profile`            |
-
-## Team workflow
-
-- Everyone works on their own branch: `git checkout -b feature/name`
-- Merge into `main` through pull requests
-- Commit messages in English
-- `.env` is **never** committed
-
-## MCP server
-
-Our local `kvitt-mcp` server exposes three read-only tools for receipts and saved reminders. Run `npm run mcp:build` and `npm run mcp:demo` to start with synthetic data, or follow [the MCP setup guide](mcp-server/README.md) to connect your Supabase session and an MCP client. Run `npm run mcp:test` to verify it. Requires Node.js 22.9+.
+Running the project locally: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
