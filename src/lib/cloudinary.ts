@@ -3,7 +3,7 @@
  *
  * Uploads use an *unsigned upload preset*, so no API secret is needed in the app.
  * The preset (set up in the Cloudinary console) decides the folder, allowed formats
- * and max file size. See README → "Cloudinary setup".
+ * and max file size. See docs/DEVELOPMENT.md → "Cloudinary setup".
  */
 
 const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;

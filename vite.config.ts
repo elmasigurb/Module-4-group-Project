@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
@@ -8,9 +9,29 @@ import { playwright } from '@vitest/browser-playwright';
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+/**
+ * Copies the AI report (report/index.html) into the build output, so Vercel serves it at /report/.
+ * The report stays in one place in the repo; the build only copies it.
+ */
+function copyAiReport(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'copy-ai-report',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const target = path.join(outDir, 'report');
+      mkdirSync(target, { recursive: true });
+      copyFileSync(path.join(dirname, 'report', 'index.html'), path.join(target, 'index.html'));
+    },
+  };
+}
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), copyAiReport()],
   test: {
     projects: [
       {
